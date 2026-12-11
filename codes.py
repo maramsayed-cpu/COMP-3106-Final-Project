@@ -401,6 +401,26 @@ def decode_predictions(predictions, int_to_char):
     return ["".join(int_to_char[v] for v in seq if v > 0)
             for seq in decoded]
 
+# determine how different predicted text is from actual handwritten text
+def edit_distance(actual, predicted):
+
+    previous = list(range(len(predicted) + 1))
+
+    for i, a in enumerate(actual, 1):
+
+        current = [i]
+
+        for j, b in enumerate(predicted, 1):
+
+            current.append(min(
+                previous[j] + 1,
+                current[j - 1] + 1,
+                previous[j - 1] + (a != b)
+            ))
+
+        previous = current
+
+    return previous[-1]
 
 # training the model
 # but now I just load the fifth model as that was the best result thus far
@@ -576,7 +596,9 @@ def learn():
         int_to_char
     )
 
-    # SHOW TESTING PERFORMANCE
+
+    # EVALUATE TESTING PERFORMANCE
+    
 
     total_char_edits = 0
     total_chars = 0
@@ -590,14 +612,90 @@ def learn():
 
         predicted = predicted_texts[i]
 
+        # Character errors
+        char_edits = edit_distance(
+            actual,
+            predicted
+        )
+
+        # Word errors
+        word_edits = edit_distance(
+            actual.split(),
+            predicted.split()
+        )
+
+        # Accumulate character errors
+        total_char_edits += char_edits
+
+        total_chars += len(actual)
+
+        # Accumulate word errors
+        total_word_edits += word_edits
+
         total_words += len(actual.split())
 
+        # Individual error rates
+        cer = char_edits / len(actual)
+
+        wer = word_edits / len(actual.split())
 
         print("Sample:", i + 1)
+
         print("Paragraph:", paragraph_ids[i])
+
         print("Actual:   ", actual)
+
         print("Predicted:", predicted)
 
+        print(f"CER: {cer * 100:.2f}%")
+
+        print(f"WER: {wer * 100:.2f}%")
+
+        print()
+
+    
+    # OVERALL TESTING RESULTS
+    
+
+    test_cer = total_char_edits / total_chars
+
+    test_wer = total_word_edits / total_words
+
+    predicted_classes = np.argmax(
+        predictions,
+        axis=-1
+    )
+
+    blank_percentage = np.mean(
+        predicted_classes == 0
+    ) * 100
+
+    
+    print("FINAL TESTING RESULTS")
+    
+
+    print("Testing paragraphs:", test_paragraphs)
+
+    print("Testing lines:", len(x_test))
+
+    print("Total characters:", total_chars)
+
+    print("Total character errors:", total_char_edits)
+
+    print("Total words:", total_words)
+
+    print("Total word errors:", total_word_edits)
+
+    print(f"Testing CER: {test_cer * 100:.2f}%")
+
+    print(f"Testing WER: {test_wer * 100:.2f}%")
+
+    print(
+        f"Character recognition score: "
+        f"{(1 - test_cer) * 100:.2f}%"
+    )
+
+    print(f"Blank percentage: {blank_percentage:.2f}%")
 
     return 0
 
