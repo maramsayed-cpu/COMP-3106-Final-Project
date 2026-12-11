@@ -737,7 +737,6 @@ def recognize_line(filepath):
     # resize image to the needed consistent shape
     image = resize_line(image)
 
-    # CHECK
     # Add batch dimension
     image = np.expand_dims(image, axis=0)
 
