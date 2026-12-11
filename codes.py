@@ -293,7 +293,7 @@ def build_model(num_classes):
             padding="same"
         ),
 
-        # max poooling reuces the spatial dimensions by 
+        # max pooling reduces the spatial dimensions by 
         # selecting the maximum value from each 2 × 2 region,
         # which reduces computational cost while retaining 
         # strong feature activations
@@ -325,7 +325,7 @@ def build_model(num_classes):
         ),
 
         # Randomly sets 20% of the activations to zero during training, 
-        # which discourages network from relying too heavily on particular 
+        # which discourages networks from relying too heavily on particular 
         # features and helps reduce overfitting. 
         # Is disabled during prediction
         tf.keras.layers.Dropout(0.2),
