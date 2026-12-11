@@ -785,5 +785,5 @@ def recognize_line(filepath):
 
 
 learn()
-recognize_line("line.png")
+recognize_line("line2.png")
 
